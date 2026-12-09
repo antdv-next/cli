@@ -1,58 +1,67 @@
-#!usr/bin/env node
+#!/usr/bin/env node
 
 import { appendFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { x } from 'tinyexec'
+import { name, publishConfig, version } from '../package.json' with { type: 'json' }
 
 const PACKAGE_NAME = 'antdv-next'
 const DATA_DIR = fileURLToPath(new URL('../data', import.meta.url))
 
 async function getLatestStableVersion(): Promise<string> {
-  const version = await x('npm', ['view', `${PACKAGE_NAME}`, 'version'], {
-    nodeOptions: {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    },
-  })
-
-  return version.stdout.trim()
+  const result = await x('npm', ['view', PACKAGE_NAME, 'version'], { throwOnError: true })
+  return result.stdout.trim()
 }
 
-function setOutput(name: string, value: string): void {
-  const line = `${name}=${value}`
-  console.log(`::set-output name=${name}::${value}`) // 兼容旧版
-  console.log(`GITHUB_OUTPUT → ${line}`)
+function setOutput(key: string, value: string | boolean): void {
+  const line = `${key}=${value}`
+  console.log(line)
 
   const githubOutput = process.env.GITHUB_OUTPUT
-  if (githubOutput) {
+  if (githubOutput)
     appendFileSync(githubOutput, `${line}\n`, 'utf-8')
-  }
+}
+
+async function existsRemotely(url: URL, headers?: Record<string, string>): Promise<boolean> {
+  const response = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) })
+  await response.body?.cancel()
+
+  if (response.status === 404)
+    return false
+  if (!response.ok)
+    throw new Error(`Release check failed: ${url} returned HTTP ${response.status}`)
+
+  return true
 }
 
 async function main() {
-  console.log(`🔍 Checking latest stable version of ${PACKAGE_NAME}...`)
+  const tag = `v${version}`
+  const releaseRef = `refs/tags/${tag}`
+  const remoteTag = await x('git', ['ls-remote', '--tags', 'origin', releaseRef], { throwOnError: true })
 
-  const latestVersion = await getLatestStableVersion()
-  console.log(`📦 Latest stable version: ${latestVersion}`)
+  if (remoteTag.stdout.trim()) {
+    const githubApi = process.env.GITHUB_API_URL ?? 'https://api.github.com'
+    const repository = process.env.GITHUB_REPOSITORY ?? 'antdv-next/cli'
+    const token = process.env.GH_TOKEN
+    const [npmPublished, githubReleased] = await Promise.all([
+      existsRemotely(new URL(`/${encodeURIComponent(name)}/${version}`, publishConfig.registry)),
+      existsRemotely(new URL(`/repos/${repository}/releases/tags/${tag}`, githubApi), token ? { Authorization: `Bearer ${token}` } : undefined),
+    ])
 
-  const targetFile = join(DATA_DIR, `v${latestVersion}.json`)
-
-  const exists = existsSync(targetFile)
-
-  console.log(`📁 Looking for: ${targetFile}`)
-  console.log(exists ? '✅ File already exists' : '⚠️  File does NOT exist')
-
-  if (exists) {
-    console.log('✨ No sync needed.')
-    setOutput('needs_sync', 'false')
-    setOutput('version', latestVersion)
-    process.exit(0)
+    if (!npmPublished || !githubReleased) {
+      setOutput('needs_sync', false)
+      setOutput('release_ref', releaseRef)
+      setOutput('needs_npm_publish', !npmPublished)
+      setOutput('needs_github_release', !githubReleased)
+      return
+    }
   }
 
-  console.log('🚀 needs_sync = true → subsequent job should run sync.ts')
-  setOutput('needs_sync', 'true')
+  const latestVersion = await getLatestStableVersion()
+  const targetFile = join(DATA_DIR, `v${latestVersion}.json`)
+  setOutput('needs_sync', !existsSync(targetFile))
   setOutput('version', latestVersion)
 }
 
-await main().then(() => {
-})
+await main()
