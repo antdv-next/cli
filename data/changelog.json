@@ -1,5 +1,86 @@
 [
   {
+    "version": "1.8.5",
+    "date": "2026-12-08",
+    "changelog": [
+      {
+        "component": "select",
+        "type": "feat",
+        "description": "Select supports customizing the search icon through `showSearch.searchIcon` and ConfigProvider ([#1224](https://github.com/antdv-next/antdv-next/pull/1224))"
+      },
+      {
+        "component": "config-provider",
+        "type": "fix",
+        "description": "`iconPrefixCls` is exposed through the config context, so `useConfig()` and nested ConfigProviders get the configured value instead of the default `anticon` ([#1236](https://github.com/antdv-next/antdv-next/pull/1236)). Note: component styles read the same value, so under a custom `iconPrefixCls` they now target the configured icon class instead of `.anticon`, as in Ant Design"
+      },
+      {
+        "component": "color-picker",
+        "type": "fix",
+        "description": "preset colors show their fill again instead of only the transparent checkerboard, and show a focus outline when focused with the keyboard ([#1222](https://github.com/antdv-next/antdv-next/pull/1222)); `formatChange` / `update:format` fire when the format is switched in the panel, so `v-model:format` works and the `showText` trigger text follows the selected format ([#1230](https://github.com/antdv-next/antdv-next/pull/1230))"
+      },
+      {
+        "component": "steps",
+        "type": "fix",
+        "description": "Steps emits the documented `change` event, `@change.once` listeners are called, and steps stay clickable when only a `.once` listener is bound ([#1225](https://github.com/antdv-next/antdv-next/pull/1225))"
+      },
+      {
+        "component": "radio",
+        "type": "fix",
+        "description": "`keydown` and `keypress` listeners on Radio and Radio.Button are called ([#1223](https://github.com/antdv-next/antdv-next/pull/1223))"
+      },
+      {
+        "component": "date-picker",
+        "type": "fix",
+        "description": "single-type pickers such as TimePicker and WeekPicker keep their own type when a `picker` prop is passed; a `placeholder` set to `null` falls back to the locale placeholder; the RangePicker root puts the user class before the ConfigProvider class, as in Ant Design ([#1231](https://github.com/antdv-next/antdv-next/pull/1231))"
+      },
+      {
+        "component": "exports",
+        "type": "fix",
+        "description": "`antdv-next/date-picker/generate` resolves to the built `generatePicker` files instead of failing with `ERR_MODULE_NOT_FOUND`, and `antdv-next/date-picker`, `antdv-next/time-picker`, `antdv-next/date-picker/generatePicker` and `antdv-next/date-picker/style` resolve as subpaths ([#1227](https://github.com/antdv-next/antdv-next/pull/1227))"
+      },
+      {
+        "component": "descriptions",
+        "type": "fix",
+        "description": "`classes.label` and `classes.content` set on an item take effect ([#1233](https://github.com/antdv-next/antdv-next/pull/1233))"
+      },
+      {
+        "component": "layout",
+        "type": "fix",
+        "description": "a Sider with `breakpoint=\"xxxl\"` collapses below 1920px instead of below 1840px (#60092)"
+      },
+      {
+        "component": "locale",
+        "type": "fix",
+        "description": "improve the id_ID copy of the Table filter reset and row collapse labels and of the Form `required` and date format messages (#60084, [#1232](https://github.com/antdv-next/antdv-next/pull/1232))"
+      },
+      {
+        "component": "theme",
+        "type": "docs",
+        "description": "fix the duplicate `theme` declaration in the Algorithm example of the Customize Theme page (#60083, [#1228](https://github.com/antdv-next/antdv-next/pull/1228))"
+      },
+      {
+        "component": "listy",
+        "type": "docs",
+        "description": "limit the horizontal demo to `max-width: 600px` so that the horizontal scrolling is visible (#60081, [#1232](https://github.com/antdv-next/antdv-next/pull/1232))"
+      },
+      {
+        "component": "sync",
+        "type": "chore",
+        "description": "move the ant-design upstream cursor to `cbcc26bf6`"
+      },
+      {
+        "component": "deps",
+        "type": "chore",
+        "description": "upgrade `@v-c/trigger` to 1.1.9. Popups with `bottomRight`-style placements, such as Dropdown, no longer land on a half pixel when their width is fractional, which shifted and blurred the content by about 1px ([#1234](https://github.com/antdv-next/antdv-next/pull/1234))"
+      },
+      {
+        "component": "deploy",
+        "type": "ci",
+        "description": "the docs site is deployed through the 1Panel API"
+      }
+    ]
+  },
+  {
     "version": "1.8.4",
     "date": "2026-12-05",
     "changelog": [
