@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: sync-data
@@ -15,10 +14,14 @@ concurrency:
 
 jobs:
   check:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       needs_sync: ${{ steps.check-version.outputs.needs_sync }}
+      release_ref: ${{ steps.check-version.outputs.release_ref }}
+      needs_npm_publish: ${{ steps.check-version.outputs.needs_npm_publish }}
+      needs_github_release: ${{ steps.check-version.outputs.needs_github_release }}
 
     steps:
       - name: Checkout repository
@@ -47,6 +50,10 @@ jobs:
     if: needs.check.outputs.needs_sync == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      release_ref: ${{ steps.tag-release.outputs.release_ref }}
 
     steps:
       - name: Checkout repository
@@ -87,11 +94,9 @@ jobs:
           git add -- data/
 
           git commit --no-verify -m "chore(data): sync antdv-next metadata"
-          git push origin main
-        env:
-          GH_TOKEN: ${{ github.token }}
 
       - name: Bump patch version and tag release
+        id: tag-release
         run: |
           version=$(node <<'NODE'
           const { parse } = require('semver')
@@ -106,3 +111,45 @@ jobs:
           git commit --no-verify -m "release: $tag"
           git tag -a "$tag" -m "$tag"
           git push --atomic origin main "refs/tags/$tag"
+          echo "release_ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: [check, sync]
+    if: >-
+      !cancelled() && needs.check.result == 'success' &&
+      (needs.sync.outputs.release_ref != '' || (needs.sync.result == 'skipped' && needs.check.outputs.release_ref != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.sync.outputs.release_ref || needs.check.outputs.release_ref }}
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+        if: needs.sync.outputs.release_ref != '' || needs.check.outputs.needs_npm_publish == 'true'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+
+      - name: Publish to npm
+        if: needs.sync.outputs.release_ref != '' || needs.check.outputs.needs_npm_publish == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ''
+
+      - name: Publish GitHub release notes
+        if: needs.sync.outputs.release_ref != '' || needs.check.outputs.needs_github_release == 'true'
+        run: |
+          previous_tag=$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || git rev-list --max-parents=0 HEAD)
+          npx genereleaselog@latest --from "$previous_tag"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
