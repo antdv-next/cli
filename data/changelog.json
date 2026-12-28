@@ -1,5 +1,291 @@
 [
   {
+    "version": "1.9.0",
+    "date": "2026-12-28",
+    "changelog": [
+      {
+        "component": "form",
+        "type": "feat",
+        "description": "add `useInjectFormItemContext`, also available as `Form.useInjectFormItemContext`, so that a custom form control that is not a direct child of the FormItem can get the field `id`, trigger the `change` / `blur` / `focus` validation and clear the validation result ([#1440](https://github.com/antdv-next/antdv-next/pull/1440))"
+      },
+      {
+        "component": "table",
+        "type": "feat",
+        "description": "`expandable.showExpandAll` supports tree data, with a header button that expands or collapses all levels on the current page (#60283, [#1429](https://github.com/antdv-next/antdv-next/pull/1429), [#1458](https://github.com/antdv-next/antdv-next/pull/1458)). Note: tables with tree data that already set `showExpandAll`, which had no effect before, now show this button in the header"
+      },
+      {
+        "component": "form",
+        "type": "fix",
+        "description": "`setFieldsValue` with a dotted key such as `users.0.first` no longer replaces the whole list, and `'list.0'` matches `['list', 0]`; `setFields` keeps `touched: false`; `validateFields`, `clearValidate`, `resetFields` and `setFields` reach all FormItems that share a name; when `blur` of a control changes the value, the blur validation uses the changed value; setting a derived value of every row with `setFieldValue` in a deep watcher no longer triggers the watcher endlessly ([#1441](https://github.com/antdv-next/antdv-next/pull/1441))"
+      },
+      {
+        "component": "form",
+        "type": "fix",
+        "description": "after `resetFields`, the next change is no longer ignored when the value was restored right away, and a row that was just removed is not added back; in a dynamic list with stable row keys, resetting or setting values while rows are added, removed or moved no longer causes wrong or missing validation, and the errors of other rows collected by a parent FormItem are no longer lost ([#1441](https://github.com/antdv-next/antdv-next/pull/1441))"
+      },
+      {
+        "component": "form",
+        "type": "fix",
+        "description": "`scrollToFirstError` scrolls to the first visible invalid field on the page instead of a later one after fields were added or removed, and also scrolls when the first invalid field is not rendered (#60269, [#1451](https://github.com/antdv-next/antdv-next/pull/1451)); when several Forms without a `name` share field names, `scrollToFirstError`, `scrollToField` and `focusField` no longer reach a field of another Form ([#1459](https://github.com/antdv-next/antdv-next/pull/1459))"
+      },
+      {
+        "component": "radio, segmented, input, checkbox",
+        "type": "fix",
+        "description": "Radio, Radio.Group, Segmented and Input.OTP can validate on blur: Radio, Radio.Group and Segmented emit `focus` and `blur`, and Input.OTP gets a `blur` event; Radio.Group, Segmented and Input.OTP only emit `blur` when the focus leaves the whole control; Checkbox no longer validates twice on blur ([#1441](https://github.com/antdv-next/antdv-next/pull/1441))"
+      },
+      {
+        "component": "radio",
+        "type": "fix",
+        "description": "RadioButton emits `change`, `click`, `focus`, `blur`, `mouseenter`, `mouseleave` and `update:checked`, so `v-model:checked` works ([#1441](https://github.com/antdv-next/antdv-next/pull/1441), [#1445](https://github.com/antdv-next/antdv-next/pull/1445))"
+      },
+      {
+        "component": "slider",
+        "type": "fix",
+        "description": "dragging the range track no longer moves it faster than the mouse; handles stop following the mouse after a native browser drag interrupts the dragging; with `range.editable`, pressing Delete or Backspace removes the focused handle instead of the first one, and emits `changeComplete` ([#1461](https://github.com/antdv-next/antdv-next/pull/1461))"
+      },
+      {
+        "component": "slider, color-picker",
+        "type": "fix",
+        "description": "dragging works when they are rendered inside an iframe ([#1418](https://github.com/antdv-next/antdv-next/pull/1418), [#1429](https://github.com/antdv-next/antdv-next/pull/1429)); pressing the right or middle mouse button on Slider no longer changes the value ([#1429](https://github.com/antdv-next/antdv-next/pull/1429)); with `draggableTrack`, dragging the track no longer gives decimals such as `0.30000000000000004` ([#1418](https://github.com/antdv-next/antdv-next/pull/1418))"
+      },
+      {
+        "component": "rate",
+        "type": "fix",
+        "description": "with `allowHalf`, pressing Enter no longer selects half a star less in WebKit browsers such as Safari ([#1461](https://github.com/antdv-next/antdv-next/pull/1461))"
+      },
+      {
+        "component": "table",
+        "type": "fix",
+        "description": "when `onHeaderCell` of several sortable columns returns the same object, clicking one column no longer sorts the others as well (#60272, [#1425](https://github.com/antdv-next/antdv-next/pull/1425)); the `scroll` event fires when the table body scrolls, and with `virtual` only vertical scrolling triggers it ([#1405](https://github.com/antdv-next/antdv-next/pull/1405)). Note: existing `scroll` listeners, which were never called before, now run on scroll"
+      },
+      {
+        "component": "tag",
+        "type": "fix",
+        "description": "a Tag without its own `closable` and `closeIcon` follows `tag.closable` and `tag.closeIcon` of ConfigProvider ([#1417](https://github.com/antdv-next/antdv-next/pull/1417)). Note: if you already configure either of them, even `tag.closeIcon` only to customize the icon, these tags now show the close button; set `:closable=\"false\"` where it is not wanted"
+      },
+      {
+        "component": "pagination",
+        "type": "fix",
+        "description": "with `responsive`, a Pagination without a size is small again on narrow screens, including the page size select (#60246, [#1412](https://github.com/antdv-next/antdv-next/pull/1412)); `pagination` of ConfigProvider supports `totalBoundaryShowSizeChanger`, and its types accept `classes` and `styles` ([#1460](https://github.com/antdv-next/antdv-next/pull/1460))"
+      },
+      {
+        "component": "popover, popconfirm",
+        "type": "fix",
+        "description": "when the default slot has several children, all of them are rendered inside one `span` instead of only the first one ([#1456](https://github.com/antdv-next/antdv-next/pull/1456)); PurePanel of Popover supports the `title` slot ([#1457](https://github.com/antdv-next/antdv-next/pull/1457))"
+      },
+      {
+        "component": "popconfirm",
+        "type": "fix",
+        "description": "`popupClick` also fires when the arrow or the padding of the popup is clicked (#59440, [#1454](https://github.com/antdv-next/antdv-next/pull/1454)); an empty `okText` or `cancelText` shows the default text of the locale instead of a blank button ([#1439](https://github.com/antdv-next/antdv-next/pull/1439))"
+      },
+      {
+        "component": "dropdown, select, tooltip",
+        "type": "fix",
+        "description": "an open popup no longer jumps to the top-left corner or loses the width matched to its trigger when the trigger is hidden ([#1429](https://github.com/antdv-next/antdv-next/pull/1429))"
+      },
+      {
+        "component": "dropdown",
+        "type": "fix",
+        "description": "when `popupRender` returns several root nodes, such as a heading before the menu, Tab and `autoFocus` move the focus to the menu, and Escape in a popup submenu no longer closes the whole dropdown ([#1418](https://github.com/antdv-next/antdv-next/pull/1418))"
+      },
+      {
+        "component": "modal, drawer, notification",
+        "type": "fix",
+        "description": "`closable` set to `null` counts as unset and follows `closable` of ConfigProvider, instead of always showing the close button ([#1407](https://github.com/antdv-next/antdv-next/pull/1407))"
+      },
+      {
+        "component": "drawer",
+        "type": "fix",
+        "description": "a hidden Drawer with `forceRender` no longer responds to Escape, no longer prevents other drawers from closing with Escape, and no longer locks page scroll ([#1403](https://github.com/antdv-next/antdv-next/pull/1403))"
+      },
+      {
+        "component": "select",
+        "type": "fix",
+        "description": "with `fieldNames.value`, opening the dropdown activates the selected option, selected options can still be removed with the keyboard once `maxCount` is reached, and `aria-selected` matches the selection ([#1403](https://github.com/antdv-next/antdv-next/pull/1403))"
+      },
+      {
+        "component": "mentions",
+        "type": "fix",
+        "description": "typing an email address after `@` keeps the full search text instead of starting again from the second `@` ([#1418](https://github.com/antdv-next/antdv-next/pull/1418))"
+      },
+      {
+        "component": "input-number",
+        "type": "fix",
+        "description": "pressing the right or middle mouse button on the step buttons no longer changes the value ([#1403](https://github.com/antdv-next/antdv-next/pull/1403))"
+      },
+      {
+        "component": "virtual-list",
+        "type": "fix",
+        "description": "on touch screens, touching a virtual list again stops its momentum scrolling ([#1403](https://github.com/antdv-next/antdv-next/pull/1403))"
+      },
+      {
+        "component": "upload",
+        "type": "fix",
+        "description": "there is no unhandled rejection anymore when the promise returned by `onRemove` is rejected; the file is still kept (#60213, [#1421](https://github.com/antdv-next/antdv-next/pull/1421))"
+      },
+      {
+        "component": "typography",
+        "type": "fix",
+        "description": "the `edit:start`, `edit:change`, `edit:cancel` and `edit:end` events of Text, Title, Paragraph and Link are now emitted ([#1416](https://github.com/antdv-next/antdv-next/pull/1416)); when `editable.tooltip` is not a string, the `aria-label` of the edit button uses the locale text instead of being empty (#60172, [#1422](https://github.com/antdv-next/antdv-next/pull/1422))"
+      },
+      {
+        "component": "grid",
+        "type": "fix",
+        "description": "`gutter` of Row accepts strings with units such as `2rem` and `1vw`, also in the array form, instead of ignoring them or logging a prop type warning ([#1398](https://github.com/antdv-next/antdv-next/pull/1398)). Note: strings with units that had no effect before are now applied as spacing, and a negative horizontal gutter adds left and right margins to Row, which may change the layout"
+      },
+      {
+        "component": "masonry",
+        "type": "fix",
+        "description": "a vertical spacing of `0` in an array `gutter` is kept instead of being replaced by the horizontal spacing ([#1381](https://github.com/antdv-next/antdv-next/pull/1381)). Note: a Masonry that already uses a value such as `[8, 0]` loses its vertical spacing"
+      },
+      {
+        "component": "card",
+        "type": "fix",
+        "description": "`tabBarExtraContent` in `tabProps` takes effect; the `tabBarExtraContent` prop and slot of Card itself take precedence (#59688, [#1436](https://github.com/antdv-next/antdv-next/pull/1436)). Note: content that was set but ignored before is now shown"
+      },
+      {
+        "component": "skeleton",
+        "type": "fix",
+        "description": "the `style` set in `avatar`, `title` and `paragraph` is no longer overridden by the same properties in `styles` (#60302, [#1438](https://github.com/antdv-next/antdv-next/pull/1438)). Note: the appearance may change when both set the same property"
+      },
+      {
+        "component": "space",
+        "type": "fix",
+        "description": "children are no longer remounted when `classes.item` changes, so inputs inside keep their focus (#60295, [#1435](https://github.com/antdv-next/antdv-next/pull/1435))"
+      },
+      {
+        "component": "progress",
+        "type": "fix",
+        "description": "with `steps`, some percentages no longer highlight one step too few because of float error, e.g. 29% of 50 steps now highlights 15 instead of 14; with `Math.ceil` as `rounding`, they no longer highlight one too many (#60219, [#1411](https://github.com/antdv-next/antdv-next/pull/1411))"
+      },
+      {
+        "component": "progress",
+        "type": "fix",
+        "description": "gradient stops of circular progress are sorted by percentage, whatever their order in `strokeColor`; a `direction` passed along with the percentages is ignored and no longer breaks the gradient ([#1418](https://github.com/antdv-next/antdv-next/pull/1418))"
+      },
+      {
+        "component": "modal, transfer, input, auto-complete",
+        "type": "fix",
+        "description": "`classes` and `styles` functions receive the inherited values: `centered` in Modal (#60330, [#1452](https://github.com/antdv-next/antdv-next/pull/1452)), `status` in Transfer (#60301, [#1437](https://github.com/antdv-next/antdv-next/pull/1437)), `size` and `disabled` in Input.Search and Input.OTP (#60239, [#1426](https://github.com/antdv-next/antdv-next/pull/1426)), and `size`, `disabled`, `status` and `variant` in AutoComplete (#60256, [#1394](https://github.com/antdv-next/antdv-next/pull/1394))"
+      },
+      {
+        "component": "message",
+        "type": "fix",
+        "description": "the arguments of methods such as `message.success` and `message.error` are type-checked instead of being treated as `any` ([#1383](https://github.com/antdv-next/antdv-next/pull/1383)). Note: wrong arguments that were accepted before, such as a misspelled property, are now reported as type errors"
+      },
+      {
+        "component": "button",
+        "type": "fix",
+        "description": "`ButtonProps` includes the types of native `button` / `a` attributes and events, so `onMouseenter`, `onFocus` and others no longer cause type errors in TSX ([#1384](https://github.com/antdv-next/antdv-next/pull/1384))"
+      },
+      {
+        "component": "slider",
+        "type": "fix",
+        "description": "passing `aria-*`, `data-*` and other extra attributes in templates no longer causes type errors ([#1400](https://github.com/antdv-next/antdv-next/pull/1400))"
+      },
+      {
+        "component": "cssinjs",
+        "type": "fix",
+        "description": "with a `container` inside the page set on StyleProvider, its `@layer` and animation styles are no longer moved to `document.head` or removed when `createCache()` is called again ([#1431](https://github.com/antdv-next/antdv-next/pull/1431))"
+      },
+      {
+        "component": "locale",
+        "type": "fix",
+        "description": "correct the ar_EG copy of Form validation, Table sorting and selection menu, Typography and the Upload error (#60258, #60312, [#1391](https://github.com/antdv-next/antdv-next/pull/1391), [#1447](https://github.com/antdv-next/antdv-next/pull/1447)); correct the az_AZ copy of the selection actions in Table and Transfer, the item unit of Transfer and the range placeholder of TimePicker (#60318, #60319, [#1449](https://github.com/antdv-next/antdv-next/pull/1449), [#1450](https://github.com/antdv-next/antdv-next/pull/1450))"
+      },
+      {
+        "component": "locale",
+        "type": "fix",
+        "description": "translate the accessible name of the Pagination page size select in az_AZ ([#1461](https://github.com/antdv-next/antdv-next/pull/1461))"
+      },
+      {
+        "component": "",
+        "type": "perf",
+        "description": "component instances with the same configuration share their style entries, and unnecessary renders are avoided. Over 53 test scenes in production builds, mounting takes about 15% less time and updates from a parent about 20% less; a feed of 150 posts mounts in 333 ms instead of 421 ms and uses 42 MB of memory instead of 57 MB ([#1386](https://github.com/antdv-next/antdv-next/pull/1386), [#1403](https://github.com/antdv-next/antdv-next/pull/1403))"
+      },
+      {
+        "component": "button, checkbox, radio, switch, rate, space, alert, descriptions, modal, drawer, tooltip",
+        "type": "perf",
+        "description": "fewer unnecessary renders when a parent updates, e.g. 1 instead of 3 for each Checkbox, Radio and Space, and 3 instead of 7 for Modal and Drawer ([#1386](https://github.com/antdv-next/antdv-next/pull/1386))"
+      },
+      {
+        "component": "date-picker, time-picker",
+        "type": "perf",
+        "description": "fewer renders when the value changes, and updating 50 RangePickers at once takes about 48% less time ([#1386](https://github.com/antdv-next/antdv-next/pull/1386), [#1403](https://github.com/antdv-next/antdv-next/pull/1403))"
+      },
+      {
+        "component": "form",
+        "type": "perf",
+        "description": "when the configuration of Form changes, only the FormItems that use the changed part update, not all of them ([#1386](https://github.com/antdv-next/antdv-next/pull/1386))"
+      },
+      {
+        "component": "table",
+        "type": "perf",
+        "description": "reduce the cost of collecting filter values when there are many nested filter options (#60268, [#1409](https://github.com/antdv-next/antdv-next/pull/1409))"
+      },
+      {
+        "component": "avatar",
+        "type": "perf",
+        "description": "breakpoints are no longer observed when `size` is not a responsive object (#60267, [#1396](https://github.com/antdv-next/antdv-next/pull/1396))"
+      },
+      {
+        "component": "form",
+        "type": "docs",
+        "description": "the dynamic list demos use stable row keys, so errors no longer move to other rows when rows are added or removed; the modal form demos restore the initial values when opened again; fix the register and dynamic rule demos; describe how `setFields`, `setFieldValue` and `setFieldsValue` treat validation ([#1441](https://github.com/antdv-next/antdv-next/pull/1441))"
+      },
+      {
+        "component": "",
+        "type": "docs",
+        "description": "add the missing descriptions of ref methods and properties, such as `scrollTo` and `nativeElement`, of Input, TextArea, Input.OTP, Select, AutoComplete, TreeSelect, Carousel, DatePicker, TimePicker and Mentions (#60254, #60270, #60271, #60287, [#1392](https://github.com/antdv-next/antdv-next/pull/1392), [#1413](https://github.com/antdv-next/antdv-next/pull/1413), [#1423](https://github.com/antdv-next/antdv-next/pull/1423), [#1433](https://github.com/antdv-next/antdv-next/pull/1433))"
+      },
+      {
+        "component": "",
+        "type": "docs",
+        "description": "correct the default `align` of Row to `stretch`, and document the defaults of `blockNode` and `showIcon` of DirectoryTree, `disabled` of CheckableTag, `offsetSummary` in `sticky` of Table and the `'replace'` option of `onItemSelectAll` of Transfer (#60212, #60231, #60243, #60285, #60315, [#1393](https://github.com/antdv-next/antdv-next/pull/1393), [#1410](https://github.com/antdv-next/antdv-next/pull/1410), [#1414](https://github.com/antdv-next/antdv-next/pull/1414), [#1432](https://github.com/antdv-next/antdv-next/pull/1432), [#1448](https://github.com/antdv-next/antdv-next/pull/1448))"
+      },
+      {
+        "component": "table, tree, typography, upload",
+        "type": "docs",
+        "description": "list `onRow` / `onHeaderRow` of Table, `onRemove` of Upload and the `editable` and `ellipsis` callbacks of Typography as props instead of events; correct the drag event names of Tree and add its `doubleClick` event; correct the spelling of `editable.maxLength` and the parameter order of the `expand` event of Typography ([#1406](https://github.com/antdv-next/antdv-next/pull/1406))"
+      },
+      {
+        "component": "tree",
+        "type": "docs",
+        "description": "document `filterTreeNode` instead of `filterAntTreeNode`, which has no effect and is now marked as deprecated in the types (#60242, [#1424](https://github.com/antdv-next/antdv-next/pull/1424))"
+      },
+      {
+        "component": "mentions",
+        "type": "docs",
+        "description": "the auto size demo grows to at most four rows, and explains that multiple lines can still be entered with `:rows=\"1\"` (#60245, [#1395](https://github.com/antdv-next/antdv-next/pull/1395))"
+      },
+      {
+        "component": "site",
+        "type": "docs",
+        "description": "add Christmas (`/christmas`) and New Year (`/new-year`) easter egg pages, with snow or fireworks on the site during the holidays ([#1389](https://github.com/antdv-next/antdv-next/pull/1389), [#1390](https://github.com/antdv-next/antdv-next/pull/1390), [#1404](https://github.com/antdv-next/antdv-next/pull/1404), [#1428](https://github.com/antdv-next/antdv-next/pull/1428)); the 1024 console easter egg is printed only on Programmer's Day"
+      },
+      {
+        "component": "sync",
+        "type": "chore",
+        "description": "move the ant-design upstream cursor to `a16567025`"
+      },
+      {
+        "component": "deps",
+        "type": "chore",
+        "description": "upgrade `@antdv-next/cssinjs` to 1.3.0"
+      },
+      {
+        "component": "deps",
+        "type": "chore",
+        "description": "upgrade `@v-c/*`, including `@v-c/table` to 1.3.18, `@v-c/picker` to 1.7.12, `@v-c/select` to 1.3.11, `@v-c/slider` to 1.1.17 and `@v-c/trigger` to 1.1.16 ([#1403](https://github.com/antdv-next/antdv-next/pull/1403), [#1418](https://github.com/antdv-next/antdv-next/pull/1418), [#1429](https://github.com/antdv-next/antdv-next/pull/1429), [#1461](https://github.com/antdv-next/antdv-next/pull/1461))"
+      },
+      {
+        "component": "deps",
+        "type": "chore",
+        "description": "upgrade `es-toolkit` to 1.53.1, which clears the GHSA-mc5p-3gj7-h877 audit warning ([#1401](https://github.com/antdv-next/antdv-next/pull/1401))"
+      }
+    ]
+  },
+  {
     "version": "1.8.7",
     "date": "2026-12-22",
     "changelog": [
